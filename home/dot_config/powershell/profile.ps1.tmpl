@@ -106,6 +106,8 @@ function o { Invoke-Item . }
 
 # node: fnm's default version, switching per .nvmrc / .node-version on cd.
 fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression
+# Where fnm's links are blocked (SSH sessions), the default version still works; per-folder switching does not.
+{{ template "windows-node-path.ps1" }}
 {{- end }}
 {{- if lookPath "fzf" }}
 
