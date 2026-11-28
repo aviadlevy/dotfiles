@@ -21,6 +21,10 @@ if (Get-Module -ListAvailable PSFzf) {
   Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
 }
 {{- end }}
+
+# oh-my-zsh's git plugin aliases (gco, gst, gcmsg, ...; `Get-Git-Aliases` lists them). The module
+# replaces built-in aliases such as gc (Get-Content) and gl, so agent shells keep the built-ins.
+if (-not $env:CLAUDECODE -and (Get-Module -ListAvailable git-aliases)) { Import-Module git-aliases -DisableNameChecking }
 {{- if lookPath "eza" }}
 
 # ---- eza (better ls) ----
