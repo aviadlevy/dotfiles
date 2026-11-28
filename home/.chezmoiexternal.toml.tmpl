@@ -1,3 +1,6 @@
+{{- /* Not on Windows: .chezmoiignore's ".oh-my-zsh" does not cover the externals below it, and
+       zsh-syntax-highlighting's symlinks fail there without admin rights or Developer Mode. */ -}}
+{{- if ne .chezmoi.os "windows" }}
 [".oh-my-zsh"]
     type = "archive"
     url = "https://github.com/ohmyzsh/ohmyzsh/archive/master.tar.gz"
@@ -71,7 +74,7 @@
     stripComponents = 1
     refreshPeriod = "168h"
 
-{{- if eq .chezmoi.os "windows" }}
+{{- else }}
 {{- $ohMyPoshVersionTag := (gitHubLatestRelease "JanDeDobbeleer/oh-my-posh").TagName }}
 # The PowerShell prompt theme (Windows has no zsh/p10k): p10k's lean style, pinned to oh-my-posh's latest release.
 [".config/oh-my-posh/powerlevel10k_lean.omp.json"]
