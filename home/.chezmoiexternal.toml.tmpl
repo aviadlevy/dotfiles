@@ -75,9 +75,11 @@
     refreshPeriod = "168h"
 
 {{- else }}
-{{- $ohMyPoshVersionTag := (gitHubLatestRelease "JanDeDobbeleer/oh-my-posh").TagName }}
-# The PowerShell prompt theme (Windows has no zsh/p10k): p10k's lean style, pinned to oh-my-posh's latest release.
-[".config/oh-my-posh/powerlevel10k_lean.omp.json"]
+# The PowerShell profile turns these oh-my-zsh plugins' aliases into functions (zshPlugins: docker, kubectl).
+{{- range list "docker" "kubectl" }}
+[".config/powershell/omz/{{ . }}.plugin.zsh"]
     type = "file"
-    url = "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/{{ $ohMyPoshVersionTag }}/themes/powerlevel10k_lean.omp.json"
+    url = "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/plugins/{{ . }}/{{ . }}.plugin.zsh"
+    refreshPeriod = "168h"
+{{- end }}
 {{- end }}

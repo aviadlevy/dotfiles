@@ -7,7 +7,6 @@
 .p10k.zsh
 .customterminalrc
 .programlangrc
-.kubectl_aliases
 .vimrc
 .vim
 .oh-my-zsh
@@ -18,6 +17,7 @@
 {{ else }}
 .chezmoiscripts/*.ps1
 .config/powershell
+.config/oh-my-posh
 AppData
 # In this branch only: a ! pattern beats any ignore, so on Windows it would undo the .oh-my-zsh one.
 !.oh-my-zsh/plugins

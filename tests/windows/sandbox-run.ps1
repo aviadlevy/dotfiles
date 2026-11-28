@@ -49,7 +49,7 @@ if (($src -replace '/', '\') -eq "$HOME\dotfiles\home") {  # chezmoi prints C:/.
 
 Step 'tools on PATH in a new pwsh (profile loaded)'
 $tools = 'pwsh', 'git', 'chezmoi', 'bat', 'eza', 'fd', 'fzf', 'gh', 'delta', 'jq', 'lazygit', 'rg', 'rtk', 'vim', 'yazi',
-	'zoxide', 'uv', 'fnm', 'oh-my-posh', 'node', 'npm', 'claude', 'playwright-cli', 'herdr-app', 'hc'
+	'zoxide', 'uv', 'fnm', 'oh-my-posh', 'node', 'npm', 'claude', 'playwright-cli', 'herdr-app', 'hc', 'gco'
 $found = pwsh -NoLogo -Command "foreach (`$t in '$($tools -join "','")') { if (Get-Command `$t -ErrorAction SilentlyContinue) { `$t } }" 2>$null
 foreach ($t in $tools) {
 	if ($found -contains $t) { Out-Log "ok   $t" } else { Out-Log "MISS $t"; $script:fail = 1 }

@@ -8,7 +8,8 @@ Collection of my essential configuration files for easy setup and customization 
 - Windows: install Git (`winget install Git.Git`), clone this repo, then from a normal, non-admin
   PowerShell run `powershell -ExecutionPolicy Bypass -File .\install.ps1`. It installs the
   `Wingetfile` packages (PowerShell 7, Git, chezmoi and the CLI tools) and applies the dotfiles. The
-  terminal is Herdr, the shell PowerShell 7 with oh-my-posh (p10k lean theme); zsh and tmux are not ported. For a Linux
+  terminal is Herdr, the shell PowerShell 7 with oh-my-posh (`p10k.omp.json`, a copy of `.p10k.zsh`) and the
+  oh-my-zsh plugins ported to the PowerShell profile; zsh and tmux are not ported. For a Linux
   toolchain, use WSL2 and the Linux steps inside it. Research and sources:
   `docs/research/windows-support.md`.
 - `chezmoi apply` also installs `Brewfile.only_mac` on macOS, and `Brewfile.work` (Windows:

@@ -3,3 +3,5 @@
 # Linux binaries the removed kubectx externals put first on PATH, even on macOS (brew installs kubectx now).
 .local/bin/kubectx
 .local/bin/kubens
+# Windows: the stock oh-my-posh theme, replaced by p10k.omp.json (2026-11-28).
+.config/oh-my-posh/powerlevel10k_lean.omp.json

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 3,
+  "final_space": true,
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "os",
+          "style": "plain",
+          "template": "{{ .Icon }} "
+        },
+        {
+          "type": "path",
+          "style": "plain",
+          "foreground": "#00afff",
+          "template": "{{ .Path }}",
+          "options": {
+            "style": "powerlevel",
+            "max_width": 50,
+            "home_icon": "~"
+          }
+        },
+        {
+          "type": "git",
+          "style": "plain",
+          "foreground": "#5fd700",
+          "foreground_templates": [
+            "{{ if or .Working.Changed .Staging.Changed }}#d7af00{{ end }}"
+          ],
+          "template": " {{ .HEAD }}{{ if gt .Behind 0 }} ⇣{{ .Behind }}{{ end }}{{ if gt .Ahead 0 }} ⇡{{ .Ahead }}{{ end }}{{ if gt .StashCount 0 }} *{{ .StashCount }}{{ end }}{{ if .Staging.Changed }} +{{ add .Staging.Added .Staging.Modified .Staging.Deleted }}{{ end }}{{ if gt (add .Working.Modified .Working.Deleted) 0 }} !{{ add .Working.Modified .Working.Deleted }}{{ end }}{{ if gt .Working.Untracked 0 }} ?{{ .Working.Untracked }}{{ end }}",
+          "options": {
+            "branch_icon": " ",
+            "fetch_status": true,
+            "fetch_stash_count": true
+          }
+        },
+        {
+          "type": "python",
+          "style": "plain",
+          "foreground": "#00afaf",
+          "template": "{{ if .Venv }} {{ .Venv }}{{ end }}",
+          "options": {
+            "display_mode": "environment",
+            "fetch_version": false
+          }
+        }
+      ]
+    },
+    {
+      "type": "rprompt",
+      "segments": [
+        {
+          "type": "executiontime",
+          "style": "plain",
+          "foreground": "#87875f",
+          "template": " {{ .FormattedMs }}",
+          "options": {
+            "threshold": 3000,
+            "style": "austin"
+          }
+        },
+        {
+          "type": "session",
+          "style": "plain",
+          "foreground": "#d7af87",
+          "template": "{{ if or .SSHSession .Root }} {{ .UserName }}@{{ .HostName }}{{ end }}"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "#5fd700",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}#ff0000{{ end }}"
+          ],
+          "template": "❯"
+        }
+      ]
+    }
+  ],
+  "tooltips": [
+    {
+      "type": "kubectl",
+      "tips": ["kubectl", "k", "helm", "kubens", "kubectx", "k9s", "stern"],
+      "style": "plain",
+      "foreground": "#af5fd7",
+      "template": "{{ .Context }}{{ if and .Namespace (ne .Namespace \"default\") }}/{{ .Namespace }}{{ end }}"
+    }
+  ],
+  "transient_prompt": {
+    "foreground": "#5fd700",
+    "foreground_templates": [
+      "{{ if gt .Code 0 }}#ff0000{{ end }}"
+    ],
+    "template": "❯ "
+  }
+}
