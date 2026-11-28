@@ -6,10 +6,7 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 {{ template "windows-path.ps1" }}
-if (Get-Command fnm -ErrorAction SilentlyContinue) {
-  fnm env --shell powershell | Out-String | Invoke-Expression
-  fnm use default
-}
+{{ template "windows-node-path.ps1" }}
 if (-not (Get-Command playwright-cli -ErrorAction SilentlyContinue)) {
   if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
     Write-Warning 'playwright-cli: npm not found, skipping (00-node installs it)'
