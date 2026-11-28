@@ -3,8 +3,89 @@
 # so rerun `chezmoi apply` after installing one.
 $env:EDITOR = 'vim'
 $env:Path = "$HOME\.local\bin;$env:Path"
+# ---- oh-my-zsh plugins, PowerShell side (the list: zshPlugins in .chezmoi.toml.tmpl) ----
+# zsh-syntax-highlighting: PSReadLine colors the command line on its own.
+# zsh-autosuggestions (strategy: history, completion): history plus CompletionPredictor's completions.
 # Predictions fail with an error when output is redirected (agent shells, scripts).
-if (-not [Console]::IsOutputRedirected) { Set-PSReadLineOption -PredictionSource History }
+if (-not [Console]::IsOutputRedirected) {
+  if (Get-Module -ListAvailable CompletionPredictor) {
+    Import-Module CompletionPredictor
+    Set-PSReadLineOption -PredictionSource HistoryAndPlugin
+  } else { Set-PSReadLineOption -PredictionSource History }
+}
+# zsh-completions: Tab opens a completion menu, as in zsh.
+Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
+
+# sudo: Esc Esc puts `sudo` in front of the line (the last command when the line is empty), or takes it
+# off. Windows' own sudo: Settings > System > For developers > Enable sudo.
+Set-PSReadLineKeyHandler -Chord 'Escape,Escape' -BriefDescription 'sudo' -Description 'Toggle sudo in front of the line' -ScriptBlock {
+  $line = $null; $cursor = $null
+  [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+  if (-not $line) { $line = (Get-History -Count 1).CommandLine }
+  $line = if ($line -match '^sudo ') { $line.Substring(5) } else { "sudo $line" }
+  [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
+  [Microsoft.PowerShell.PSConsoleReadLine]::Insert($line)
+}
+
+# copypath, copyfile, jsontools.
+function copypath([string]$Path = '.') {
+  $full = (Resolve-Path -LiteralPath $Path -ErrorAction Stop).Path
+  Set-Clipboard -Value $full
+  "$full copied to clipboard."
+}
+function copyfile([Parameter(Mandatory)][string]$Path) {
+  if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { Write-Error "'$Path' is not a valid file."; return }
+  Get-Content -LiteralPath $Path -Raw | Set-Clipboard
+  "$Path copied to clipboard."
+}
+function pp_json { $input | jq . }
+function is_json { $input | jq -e . *> $null; $LASTEXITCODE -eq 0 }
+function urlencode_json { [uri]::EscapeDataString(($input | Out-String).Trim()) }
+function urldecode_json { [uri]::UnescapeDataString(($input | Out-String).Trim()) }
+
+# docker, kubectl (+ ~/.kubectl_aliases, last so it wins, as in .zshrc): their plain `alias name=command`
+# lines become functions, read from the plugin files themselves (chezmoi externals). Lines that need
+# zsh ($(...), pipes, inline functions) are skipped.
+$aliasFiles = @()
+if (Get-Command docker -CommandType Application -ErrorAction SilentlyContinue) { $aliasFiles += "$HOME\.config\powershell\omz\docker.plugin.zsh" }
+if (Get-Command kubectl -CommandType Application -ErrorAction SilentlyContinue) { $aliasFiles += "$HOME\.config\powershell\omz\kubectl.plugin.zsh", "$HOME\.kubectl_aliases" }
+$aliasLine = "^\s*alias\s+'?([\w!-]+)'?=(?:'([^'`$|;&<>``]*)'|`"([^`"`$|;&<>``]*)`"|([^\s'`"`$|;&<>``]+))\s*$"
+foreach ($file in $aliasFiles) {
+  if (-not (Test-Path -LiteralPath $file)) { continue }
+  foreach ($match in Select-String -LiteralPath $file -Pattern $aliasLine) {
+    $groups = $match.Matches[0].Groups
+    $command = @($groups[2], $groups[3], $groups[4] | Where-Object Success)[0].Value
+    Remove-Item "Alias:$($groups[1].Value)" -Force -ErrorAction SilentlyContinue
+    Set-Item "Function:Global:$($groups[1].Value)" ([scriptblock]::Create("$command @args"))
+  }
+}
+Remove-Variable aliasFiles, aliasLine
+
+# Completions (zsh-completions and the docker/kubectl plugins on zsh), cached per tool binary:
+# generating them costs a process start (~100 ms) each, so they regenerate only when the tool changes.
+function Get-CompletionScript([string]$Tool, [string[]]$Generate) {
+  $exe = (Get-Command $Tool -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+  if (-not $exe) { return }
+  $cache = "$HOME\.cache\pwsh-completions\$Tool.ps1"
+  if (-not (Test-Path $cache) -or (Get-Item $cache).LastWriteTime -lt (Get-Item $exe).LastWriteTime) {
+    New-Item -ItemType Directory -Force (Split-Path $cache) | Out-Null
+    & $exe @Generate 2>$null | Out-File -LiteralPath $cache -Encoding utf8
+  }
+  $cache
+}
+$completions = [ordered]@{
+  uv = 'generate-shell-completion', 'powershell'
+  gh = 'completion', '-s', 'powershell'
+  chezmoi = 'completion', 'powershell'
+  docker = 'completion', 'powershell'
+  kubectl = 'completion', 'powershell'
+}
+# Dot-sourced here, not inside the function: the scripts define helpers their completers call later.
+foreach ($tool in $completions.Keys) { $completionScript = Get-CompletionScript $tool $completions[$tool]; if ($completionScript) { . $completionScript } }
+Remove-Variable completions, tool, completionScript -ErrorAction SilentlyContinue
+
+# .zshrc's `o`: open the current directory (Explorer here, Finder there).
+function o { Invoke-Item . }
 {{- if lookPath "fnm" }}
 
 # node: fnm's default version, switching per .nvmrc / .node-version on cd.
@@ -59,13 +140,9 @@ function y {
   Remove-Item -LiteralPath $tmp
 }
 {{- end }}
-{{- if lookPath "uv" }}
-
-(& uv generate-shell-completion powershell) | Out-String | Invoke-Expression
-{{- end }}
 {{- if lookPath "oh-my-posh" }}
 
-# Prompt last: it wraps the prompt function. p10k's lean theme, as on macOS; a local file (a chezmoi
-# external), since a theme name or URL is downloaded on every shell start.
-oh-my-posh init pwsh --config "$HOME\.config\oh-my-posh\powerlevel10k_lean.omp.json" | Invoke-Expression
+# Prompt last: it wraps the prompt function. p10k.omp.json mirrors ~/.p10k.zsh (lean, 2 lines, same
+# segments and colors); keep the two in step.
+oh-my-posh init pwsh --config "$HOME\.config\oh-my-posh\p10k.omp.json" | Invoke-Expression
 {{- end }}
