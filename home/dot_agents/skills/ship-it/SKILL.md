@@ -32,6 +32,11 @@ references `#N`), reference it in the PR/MR body as `Closes #N`.
    remote default branch: GitHub with `gh pr list` / `gh pr create --base <branch>`, GitLab with
    `glab mr list` / `glab mr create --target-branch <branch>`. Infer the repository and default
    branch from `origin`; use `main` only when the remote default cannot be resolved.
+   Write a new PR/MR's body with the `mattpocock-skills:pr` skill against the branch diff, under
+   the same Evidence rule and quoted heredoc as work mode Step 6. Include the `Closes #N` lines,
+   and add a `## Review` section: a table with one row per review-gate finding and what was done
+   with it (fixed, kept and why, or out of scope). With no findings, the section is one line
+   instead: `0 findings` or `skipped by user`.
 5. Print the PR/MR URL and stop. The user reviews and merges it; never enable auto-merge.
 
 Report the branch, commit, review result, push result, and PR/MR URL. If `origin`'s CLI (`gh` or
@@ -132,8 +137,18 @@ in this session, with no edits since? Then skip. Otherwise ask:
 > "No local review in this session. Run `/mattpocock-skills:code-review` + `/ponytail:ponytail-review` now? (Enter = yes, s = skip)"
 
 On yes, invoke both in **one message** so they run in parallel. Present any findings and ask
-**fix now, or ship anyway?** — the push waits for the answer. Fixes go in with
-`git commit --amend --no-edit` (nothing is pushed yet).
+**fix now, or ship anyway?** — the push waits for the answer. Nothing is pushed yet, so fixes
+rewrite the branch:
+
+- **One commit** → `git commit --amend --no-edit`.
+- **Several commits** → stage and commit each fix on its own with `git commit --fixup=<sha>` of
+  the commit it belongs to, then squash them in place and check that every commit still builds:
+  ```bash
+  git rebase --autosquash --exec "<typecheck or build command>" "$(git merge-base HEAD origin/<target>)"
+  ```
+  `<target>` is the PR/MR's target branch; the merge-base keeps the branch on its current base.
+  Leave out `--exec` when the project has no typecheck or build. When an exec fails, the rebase
+  stops at that commit: fix it, `git commit --amend --no-edit`, then `git rebase --continue`.
 
 ---
 
