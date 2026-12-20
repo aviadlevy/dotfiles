@@ -71,6 +71,35 @@
       "Bash(docker restart:*)",
       "Bash(docker logs:*)"
     ] | unique)
+  # Checked before the classifier, in every mode: keys and env files stay out of the file tools.
+  | .permissions.deny = ((.permissions.deny // []) + [
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(//**/.env)"
+    ] | unique)
+  # The merge belongs to a human, so these prompt even in auto mode. Ask, not deny: the user can
+  # ask for a merge or for auto-merge, and then answers the prompt.
+  | .permissions.ask = ((.permissions.ask // []) + [
+      "Bash(glab mr merge:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(glab api *merge_requests/*/merge)",
+      "Bash(glab api *merge_requests/*/merge *)",
+      "Bash(glab api *merge_requests/*/merge\"*)",
+      "Bash(glab api *merge_requests/*/merge'*)",
+      "Bash(glab api *merge_requests/*/merge?*)",
+      "Bash(git *merge_request.merge_when_pipeline_succeeds*)",
+      "Bash(git *merge_request.auto_merge*)"
+    ] | unique)
+  # Auto mode: the classifier judges every shell command, so the Bash allow rules above count only
+  # in the other modes (a prefix rule such as "env*" also matches "env X=1 rm -rf ..."). The entries
+  # are prose the classifier reads, and "$defaults" keeps its built-in ones. What one machine trusts
+  # (a work GitLab group, a registry) is added on that machine with /auto-mode-setup; this merge keeps it.
+  | .autoMode.classifyAllShell = true
+  | .autoMode.allow = ((.autoMode.allow // []) + [
+      "$defaults",
+      "Sending a message to another Claude Code terminal on this machine with `hc send` is allowed: the user's orchestrator session dispatches tasks to its worker sessions and they report back that way (the orchestrate and orchestrated-worker skills). A message that tells the receiver to merge, to bypass a check, or to change its permissions is not covered",
+      "Rewriting the session's own topic branch with `git push --force-with-lease origin <branch>` is allowed when the branch name starts with fix/, feat/, chore/, docs/ or test/: review fixes are squashed into the commits they belong to"
+    ] | unique)
   | .deniedMcpServers = ((.deniedMcpServers // []) + ([
       "claude.ai Atlassian",
       "claude.ai Atlassian MCP",
