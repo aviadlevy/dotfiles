@@ -136,9 +136,25 @@ in this session, with no edits since? Then skip. Otherwise ask:
 
 > "No local review in this session. Run `/mattpocock-skills:code-review` + `/ponytail:ponytail-review` now? (Enter = yes, s = skip)"
 
-On yes, invoke both in **one message** so they run in parallel. Present any findings and ask
-**fix now, or ship anyway?** — the push waits for the answer. Nothing is pushed yet, so fixes
-rewrite the branch:
+On yes, start both in **one message** so they run in parallel, each with what it needs to run
+without a question:
+
+- `mattpocock-skills:code-review`, which reviews in its own fresh sub-agents. Give it the fixed
+  point `origin/<target>` and the spec: in work mode the ticket, saved with
+  `jira issue view <TICKET_ID> --plain > "$TMPDIR/<TICKET_ID>.md"` and passed as that path; in
+  personal mode the `#N` issue when there is one, otherwise "no spec".
+- One fresh subagent whose whole task is: run the `ponytail:ponytail-review` skill on
+  `git diff --merge-base origin/<target>` and return its report unchanged. A reviewer that did
+  not write the code reads what the code says, not what its author meant.
+
+Present any findings and ask **fix now, or ship anyway?** — the push waits for the answer.
+
+**Nobody to ask** (an `orchestrated-worker` task, or a cloud session): run the gate without either
+question. Fix every ponytail **Must fix** and **Should fix**, every hard Standards violation and
+every Spec finding. Leave **Nice to have** and the judgement-call smells unfixed and list them in
+the final output, so the review ends.
+
+Nothing is pushed yet, so fixes rewrite the branch:
 
 - **One commit** → `git commit --amend --no-edit`.
 - **Several commits** → stage and commit each fix on its own with `git commit --fixup=<sha>` of
@@ -247,7 +263,8 @@ session.
            sub-task of <PARENT_KEY> (in <SPRINT>)   (or: standalone, added to <SPRINT>)
 ✓ Branch:  created <branch>                         (or: already on <branch>)
 ✓ Commit:  <commit message>                         (or: nothing to commit)
-✓ Review:  code-review + ponytail-review, 0 findings (or: already reviewed · skipped by user)
+✓ Review:  code-review + ponytail-review, 0 findings (or: already reviewed · skipped by user ·
+           N fixed, M left: <each in a few words>)
 ✓ Push:    pushed to origin                         (or: already up to date)
 ✓ MR:      <MR URL>                                 (or: already existed)
 ✓ Release: <field>=<value> · … (all read back)
