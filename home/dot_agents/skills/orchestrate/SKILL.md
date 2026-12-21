@@ -67,7 +67,9 @@ Done when `state.md` exists with this run's bindings filled.
 
 ### 2. Get workers
 
-Ask the user (AskUserQuestion): you create the workers, or they open them.
+Ask the user (AskUserQuestion): you create the workers, or they open them. Run three workers
+unless the user names another number: every task in flight adds its questions, review rounds and
+live test to the one user queue.
 
 - **You create:** one per worker, as a tab in your own space (read `herdr.space` from
   `hc get $HC_TERMINAL_ID --json`), model, permission mode and first message set at launch:
@@ -93,12 +95,15 @@ loading `orchestrated-worker`.
 ### 3. Plan
 
 Read every task from the task source. For each, record in `state.md`: its blockers (a base MR must
-merge first, a contract from another task), what is unclear, and its **pass criteria** for
-[`verify.md`](verify.md): concrete observable numbers, or `no live test: <reason>` for docs, chores
-and test-only changes. A runtime change gets a live test by default.
+merge first, a contract from another task, another task that edits the same files: two workers in
+the same files produce MRs that conflict), what is unclear, its **test seams** (the public
+interfaces its tests go through: a worker has no user to confirm them with), and its **pass
+criteria** for [`verify.md`](verify.md): concrete observable numbers, or `no live test: <reason>`
+for docs, chores and test-only changes. A runtime change gets a live test by default.
 
-Queue one batch for the user (plain text, see Standing rules): the clarifications, the pass criteria,
-and the tasks to park. Done when every task is planned or parked and the frontier is written down.
+Queue one batch for the user (plain text, see Standing rules): the clarifications, the test seams,
+the pass criteria, and the tasks to park. Done when every task is planned or parked and the
+frontier is written down.
 
 ### 4. Dispatch
 
@@ -126,8 +131,10 @@ Its name and address survive the clear; its context does not, so its next dispat
 orchestrated-worker" and carries everything the task needs.
 Note the recycle in the next report.
 
-The auto-mode classifier can deny your `hc send` into a worker. On a denial, hand the user the
-permission rule `Bash(hc send:*)` to add, and read MR state from the workers' reports meanwhile.
+The auto-mode classifier judges every `hc send`; `autoMode.allow` in `~/.claude/settings.json`
+describes the orchestrator-to-worker messages it lets through. A denied message becomes a window
+action: queue it for the user with the worker's tab and the text to type there, and read MR state
+from the workers' reports meanwhile.
 
 ### 7. Report to the user
 
