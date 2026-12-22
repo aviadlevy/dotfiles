@@ -10,11 +10,12 @@ cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // ""' 2>/dev/null)
 opens_pr() {
   s='[[:space:]]+'
   invokes "$cmd" "(gh${s}pr|glab${s}mr)${s}(create|new)" && return 0
-  # git push -o merge_request.create opens a GitLab MR from the push itself.
-  invokes "$cmd" "git${s}push${s}.*merge_request\.create" && return 0
+  # git push -o merge_request.create opens a GitLab MR from the push itself; -C/-c may precede push.
+  invokes "$cmd" "git(${s}-[Cc]${s}[^[:space:]]+)*${s}push${s}.*merge_request\.create" && return 0
   # The pulls / merge_requests collection itself, not a sub-resource such as pulls/7/comments.
+  # The leading / keeps the word "pulls" in a note's body from counting as the endpoint.
   # gh/glab api turn a call into a POST when it carries fields, unless the method is pinned to GET.
-  invokes "$cmd" "(gh|glab)${s}api${s}(.*[[:space:]])?['\"]?[^[:space:]]*(pulls|merge_requests)/?['\"]?" || return 1
+  invokes "$cmd" "(gh|glab)${s}api${s}(.*[[:space:]])?['\"]?[^[:space:]]*/(pulls|merge_requests)/?['\"]?" || return 1
   printf '%s' "$cmd" | grep -Eq '(-X|--method)[[:space:]=]*GET' && return 1
   printf '%s' "$cmd" | grep -Eq '(-X|--method)[[:space:]=]*POST|[[:space:]](-f|-F|--field|--raw-field|--input)[[:space:]=]'
 }

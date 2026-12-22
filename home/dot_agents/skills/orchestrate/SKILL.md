@@ -87,7 +87,7 @@ live test to the one user queue.
   only wake signal from them.
 
 Every worker runs `auto`, as you do: a worker in another mode holds your messages for its user's
-approval. `--outlive-parent` keeps workers alive across your own restarts; step 9 closes them.
+approval. `--outlive-parent` keeps workers alive across your own restarts; step 8 closes them.
 Record each worker's name, address and Herdr tab.
 Done when every worker has a roster row and has reported back, with a working `jira me`, after
 loading `orchestrated-worker`.
@@ -144,12 +144,7 @@ question, numbered, each with your recommendation first, as plain text (see Stan
 closes its queue entry; the rest stay queued for the next report. Window actions read
 "go to Herdr tab `<worker>` (its title starts with `<repo> ›`), type `<words>`".
 
-### 8. Compaction
-
-When your context runs high, write `state.md` fully, then tell the user: "compact now, then tell me:
-re-read `<run dir>/state.md` and continue". Workers are unaffected.
-
-### 9. Close the run
+### 8. Close the run
 
 Done when every task is merged or parked, every worker has reported its own cleanup, and every item
 on your cleanup list is gone: extracted artifacts, scratch secrets, containers, temp dirs, and any
