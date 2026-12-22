@@ -7,9 +7,9 @@ description: Use when addressing, replying to, or resolving review comments on a
 
 Fetch the review threads on a merge request, judge each one, fix what's valid, push back on what isn't, and **reply on every thread**. Works for any reviewer — CodeRabbit, Baz, other bots, or humans. GitLab-specific — uses `glab`.
 
-## Operating principles (these are non-negotiable — the user asks for them every time)
+## Operating principles (the user wants these on every run)
 
-1. **Be judgemental.** Findings are NOT mandatory, whoever wrote them. Default to skepticism. Nits, style preferences, and out-of-scope suggestions can be declined.
+1. **Be judgemental.** Findings are not mandatory, whoever wrote them. Default to skepticism. Nits, style preferences, and out-of-scope suggestions can be declined.
 2. **Verify before implementing.** Read the *current* code each finding references. It may already be fixed, obsolete, or simply wrong. Never fix on the comment's say-so alone.
 3. **Fix only what's valid and worth fixing.**
 4. **Push back on the rest** — with a concrete reason.
@@ -26,7 +26,7 @@ Fetch the review threads on a merge request, judge each one, fix what's valid, p
    you comment, it is yours to close. **CodeRabbit replying into your command thread does not hand
    it over** — its answer makes the thread look like the bot's, which is precisely how these get
    left open. Resolve it once answered, whatever the answer says (Step 6b).
-9. **Do NOT re-request a re-review.** Review bots re-review automatically on new commits.
+9. **Don't re-request a re-review.** Review bots re-review automatically on new commits.
    **The one exception is a rate limit** — there the automatic pass did not happen at all, so the
    MR is unreviewed rather than reviewed-and-quiet. Wait out the interval and resume (Step 6b).
    Batch your pushes: every push spends allowance, and a run of small pushes burns what one
