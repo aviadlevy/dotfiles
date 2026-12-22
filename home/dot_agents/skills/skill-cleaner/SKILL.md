@@ -54,7 +54,7 @@ node --experimental-strip-types ~/.agents/skills/skill-cleaner/scripts/skill-cle
 - **Frontmatter parsing**: YAML only; falls back to the parent directory name if `name:` is missing; sanitizes `name` and `description` to a single line.
 - **Plugin enablement**: reads `~/.claude/settings.json` then `~/.claude/settings.local.json` (later overrides earlier). A skill is marked disabled when its plugin's `enabledPlugins["<plugin>@<marketplace>"]` is `false`.
 - **Token cost**: `ceil(utf8_bytes / 4)` per rendered line, the same rough rule Codex and Claude use; pass `--chars-per-token` to tune.
-- **Context window**: defaults to `200000` (Opus 4.7 / Sonnet 4.6). Override with `--context-tokens`. No model-cache lookup — Claude Code doesn't expose one.
+- **Context window**: defaults to `1000000`, the window of current Claude models. Override with `--context-tokens`. No model-cache lookup — Claude Code doesn't expose one.
 - **Budget percent**: defaults to `2%` of context as a heuristic (Claude Code's actual algorithm isn't public). Set `--budget-percent 0` to skip the share calculation.
 - **Realpath dedup**: symlinked roots (e.g. a personal skill that's a symlink into a plugin cache) collapse to one entry.
 - **Duplicate detection**: same baseName grouped; body hash plus Jaccard word similarity. Suggestions only when the body is near-identical (body ≥ 0.95, or body ≥ 0.85 and description ≥ 0.85). Keep priority: personal `~/.claude/skills` > plugin > project-local.

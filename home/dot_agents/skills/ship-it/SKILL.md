@@ -205,8 +205,8 @@ Print the MR URL.
 
 **The merge belongs to a human.** `ship-it` stops at an open MR: no `glab mr merge`, no
 `--auto-merge` / `--merge-when-pipeline-succeeds`, from this skill or any it invokes. Arming
-auto-merge *is* merging; it lands the MR unattended. Two MRs merged that way on 2026-09-15
-because "do not merge" was read as "do not merge *now*". Queueing is the author's call.
+auto-merge *is* merging; it lands the MR unattended. "Do not merge" means never from here, not
+"not now". Queueing is the author's call.
 
 ---
 

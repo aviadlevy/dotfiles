@@ -54,7 +54,8 @@ const months = Number(argValue("--months", "3"));
 const noLogs = args.has("--no-logs");
 const json = args.has("--json");
 const includeAll = args.has("--all");
-const model = argValue("--model", "claude-opus-4-7");
+// Only labels the report; the context window no longer depends on it.
+const model = argValue("--model", "current");
 const budgetPercent = Number(argValue("--budget-percent", "2"));
 const contextTokensOverride = argValue("--context-tokens", "");
 const charsPerToken = Number(argValue("--chars-per-token", "4"));
@@ -82,18 +83,13 @@ function numberArg(value: string, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-function defaultContextTokens(modelName: string): number {
-  const m = modelName.toLowerCase();
-  if (m.includes("haiku")) return 200_000;
-  if (m.includes("sonnet")) return 200_000;
-  if (m.includes("opus")) return 200_000;
-  return 200_000;
-}
+// Current Claude models share one window.
+const DEFAULT_CONTEXT_TOKENS = 1_000_000;
 
-function claudeModelContext(modelName: string): { tokens: number; source: string } {
+function claudeModelContext(): { tokens: number; source: string } {
   const override = numberArg(contextTokensOverride, 0);
   if (override > 0) return { tokens: override, source: "--context-tokens" };
-  return { tokens: defaultContextTokens(modelName), source: `fallback:${modelName}` };
+  return { tokens: DEFAULT_CONTEXT_TOKENS, source: "default" };
 }
 
 function walkFiles(root: string, predicate: (file: string) => boolean, maxDepth = 10): string[] {
@@ -583,7 +579,7 @@ function renderSkillLine(skill: Skill, description: string): string {
 }
 
 function skillBudget(skills: Skill[]): Budget {
-  const context = claudeModelContext(model);
+  const context = claudeModelContext();
   const percent = numberArg(String(budgetPercent), 0);
   const renderedTokens = skills.reduce(
     (sum, skill) => sum + lineTokenCost(renderSkillLine(skill, skill.description)),
