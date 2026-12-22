@@ -19,8 +19,10 @@
   | .effortLevel = "high"
   | .autoMemoryEnabled = true
   | .autoDreamEnabled = true
-  | .skipDangerousModePermissionPrompt = true
-  | .autoCompactEnabled = false
+  | del(.skipDangerousModePermissionPrompt)
+  | .autoCompactEnabled = true
+  # ponytail's always-on rules stay off; its skills (ponytail-review) and /ponytail per session remain.
+  | .env.PONYTAIL_DEFAULT_MODE = "off"
   | .remoteControlAtStartup = true
   | .agentPushNotifEnabled = true
   | .skipAutoPermissionPrompt = true
