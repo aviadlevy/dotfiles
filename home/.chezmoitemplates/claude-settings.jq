@@ -21,6 +21,8 @@
   | .autoDreamEnabled = true
   | del(.skipDangerousModePermissionPrompt)
   | .autoCompactEnabled = true
+  # no compaction just because the prompt cache expired
+  | .idleCompaction = false
   # ponytail's always-on rules stay off; its skills (ponytail-review) and /ponytail per session remain.
   | .env.PONYTAIL_DEFAULT_MODE = "off"
   | .remoteControlAtStartup = true
