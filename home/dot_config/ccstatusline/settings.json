@@ -5,7 +5,13 @@
       {
         "id": "1",
         "type": "model",
-        "color": "cyan"
+        "color": "cyan",
+        "rawValue": true
+      },
+      {
+        "id": "e1858406-c163-4778-a50b-282ab2a94c20",
+        "type": "thinking-effort",
+        "rawValue": true
       },
       {
         "id": "5",
@@ -14,7 +20,8 @@
       },
       {
         "id": "55334c2a-3a5d-4d37-b1ff-e908b80e2ca9",
-        "type": "current-working-dir"
+        "type": "current-working-dir",
+        "rawValue": true
       }
     ],
     [
@@ -48,14 +55,14 @@
       }
     ]
   ],
-  "flexMode": "full-minus-40",
-  "compactThreshold": 60,
   "colorLevel": 2,
   "defaultPadding": " ",
   "defaultPaddingSide": "both",
   "inheritSeparatorColors": false,
   "globalBold": false,
   "gitCacheTtlSeconds": 5,
+  "terminalWidthCacheTtlSeconds": 5,
+  "customCommandCacheTtlSeconds": 0,
   "minimalistMode": false,
   "powerline": {
     "enabled": false,

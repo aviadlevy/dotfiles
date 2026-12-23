@@ -1,3 +1,5 @@
 **/.claude/settings.local.json
 # playwright-cli page snapshots, written to the current directory
 .playwright-cli/
+
+**/.claude/.cc-writes/
