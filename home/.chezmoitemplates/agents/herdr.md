@@ -6,6 +6,7 @@ the worktrees you `cd` into per command, so tell it, setting each full list comm
 
 - Branches, whenever you start or stop working on one (their tickets and MRs come from them):
   `hc label "$HC_TERMINAL_ID" work.branch=<branch>[,<branch>...]`
+  In another repo than your terminal's folder, prefix the entry: `<repo folder>::<branch>` (`~/code/scanner::feat/X`).
 - Tickets without a branch of your own, such as a Staging-Fix or a follow-up you opened:
   `hc label "$HC_TERMINAL_ID" work.ticket=<KEY>[,<KEY>...]`
 
