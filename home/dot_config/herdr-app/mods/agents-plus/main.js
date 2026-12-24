@@ -3,6 +3,7 @@
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, run, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout, exec, settings, readTextFile, home } from "herdr";
+import { branchEntries } from "./branches.js";
 
 // Jira base URL from the work profile (kept out of this public repo); unset → ticket chips don't link.
 let jira = null;
@@ -115,7 +116,7 @@ export default class Agents extends View {
     cx.timer.every(30000, (cx) => cx.notify());
   }
 
-  // The MR for a branch, looked up with glab in the pane's folder; cached, refetched after mrTtl.
+  // The MR for a branch, looked up with glab in its repo folder; cached, refetched after mrTtl.
   mrFor(p, cx) {
     if (!p?.cwd || !p.branch || p.branch === "development" || p.branch === "main" || p.branch === "master") return null;
     const key = `${p.cwd}\u0000${p.branch}`;
@@ -149,15 +150,15 @@ export default class Agents extends View {
   }
 
   // What a terminal works on: the branches its agent reported with
-  // `hc label $HC_TERMINAL_ID work.branch=<branch>[,<branch>...]` (an agent working in a
+  // `hc label $HC_TERMINAL_ID work.branch=[<repo folder>::]<branch>[,...]` (an agent working in a
   // worktree it cd's into per command never moves its terminal), else its pane's branch.
   work(term, pane) {
     const cwd = pane?.cwd ?? term?.cwd;
     const label = term?.labels?.["work.branch"];
-    const branches = label ? label.split(",").map((b) => b.trim()).filter(Boolean) : pane?.branch ? [pane.branch] : [];
+    const branches = label ? branchEntries(label, cwd, home()) : cwd && pane?.branch ? [{ cwd, branch: pane.branch }] : [];
     // Tickets with no branch of their own (a Staging-Fix, a follow-up): `work.ticket=<KEY>[,<KEY>...]`.
     const tickets = (term?.labels?.["work.ticket"] ?? "").split(",").map((k) => k.trim().toUpperCase()).filter((k) => TICKET.test(k));
-    return [...(cwd ? [...new Set(branches)].map((branch) => ({ cwd, branch })) : []), ...tickets.map((ticket) => ({ ticket }))];
+    return [...branches, ...tickets.map((ticket) => ({ ticket }))];
   }
 
   // Lines under an agent, one per ticket: the ticket (from the branch names), then each of its
@@ -191,7 +192,7 @@ export default class Agents extends View {
       .when(Boolean(glyph), (el) => el.child(svg(glyph).size(11).flex_none()))
       .child(text);
     const mrLine = (mr) => {
-      const id = `${address}-${mr.iid}`;
+      const id = `${address}-${mr.url}`;
       // GitLab's merged purple, a shade per appearance so it reads on both.
       const merged = mr.state === "merged";
       const color = merged ? (settings().dark ? "#b197fc" : "#6e49cb") : mr.state === "closed" ? t.dim : t.ansi2;
@@ -208,7 +209,8 @@ export default class Agents extends View {
         .when(Boolean(mr.approvedBy), (el) => el.child(chip(`ap-${id}`, "approved", t.ansi2, mr.url,
           mr.approvedBy.length ? `Approved by ${mr.approvedBy.join(", ")}` : "Approved")));
     };
-    // The same MR can come from two listed branches only by mistake; show it once.
+    // The same MR can come from two entries (a repo and its worktree); show it once.
+    // By URL: MR numbers repeat across repos.
     const seen = new Set();
     const line = (id) => h_flex().id(id).pl(indent).pr(8).pb(4).mt(-2).flex_none().gap(5).text_size(10.5).font_medium();
     const tk = (ticket) => chip(`tk-${address}-${ticket}`, ticket, t.accent, jira && `${jira}/browse/${ticket}`, jira ? `Open ${ticket} in Jira` : ticket);
@@ -219,7 +221,7 @@ export default class Agents extends View {
       ...withMrs.map(([ticket, mrs], i) => line(`links-${address}-${i}`)
         .items_start()
         .when(Boolean(ticket), (el) => el.child(tk(ticket)))
-        .child(v_flex().gap(3).children(mrs.filter((m) => !seen.has(m.iid) && seen.add(m.iid)).map(mrLine)))),
+        .child(v_flex().gap(3).children(mrs.filter((m) => !seen.has(m.url) && seen.add(m.url)).map(mrLine)))),
       ...(bare.length ? [line(`links-${address}-bare`).flex_wrap().gap_y(3).children(bare.map(tk))] : []),
     ];
   }

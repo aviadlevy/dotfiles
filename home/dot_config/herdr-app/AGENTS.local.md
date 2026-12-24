@@ -37,3 +37,10 @@
   `layouts/office.svg`, `mods/office/`, and a `layout:office` section in `keys.json` (`ctrl-shift-i`).
 - Weather is off (`WEATHER = false` in `mods/office/main.js`); with it off there is no network and no exec.
 - To remove: switch away from it, delete those files and the `layout:office` key section.
+
+## Agents Plus: branches in other repos (changed 2026-12-24)
+
+- `mods/agents-plus/main.js`: a `work.branch` label entry can name its repo folder,
+  `~/code/scanner::feat/X`; without one, the terminal's own folder is used. The MR is looked up there.
+  Entries are unique per folder and branch, and MRs per URL (numbers repeat across repos).
+- The mod, this file and the Herdr section of `~/.claude/CLAUDE.md` are managed by chezmoi: change the source too.
